@@ -16,7 +16,7 @@ Every other Claude usage extension on the Marketplace shows a single account. Th
 Grab the `.vsix` from [Releases](https://github.com/PolarbearChiaFeng/vscode-cswap-usage/releases) and install it:
 
 ```bash
-code --install-extension vscode-cswap-usage-0.12.0.vsix
+code --install-extension vscode-cswap-usage-0.13.0.vsix
 ```
 
 Then reload the window. Not on the Marketplace — see [Why it is not published](#why-it-is-not-published).
@@ -126,6 +126,15 @@ While on, every poll also runs `cswap auto --once --json`, which switches away f
 - **No automatic evaluation while a manual switch is in flight**, so two things never touch credentials at once.
 - `autoswitch.includeApiKeyAccounts` excludes per-token-billed accounts by default, and this extension offers no shortcut to enable it.
 
+## Commands
+
+| Command | What it does |
+|---|---|
+| `cswap Usage: Open Panel` | Same as clicking the status bar |
+| `cswap Usage: Refresh Now` | Re-read cswap immediately |
+| `cswap Usage: Toggle Usage / Remain` | Flip the display direction |
+| `cswap Usage: Toggle Auto Switch` | Turn automatic switching on or off |
+
 ## Settings
 
 | Setting | Default | Notes |
@@ -165,22 +174,12 @@ The delay is VSCode's own `workbench.hover.delay`, whose default is `1500` on ma
 
 That is a global VSCode setting and affects every workbench hover, not just this one.
 
-## Why the status bar shows numbers, not charts
+## Design notes
 
-Earlier versions drew bars in the status bar. They were removed, for reasons worth recording:
-
-- **VSCode's own UX guidelines** list, under Don't: add custom colours, and add more than one status bar item. Under Do: use short text labels. So there is exactly one item and only the two official colours, and neither is configurable.
+- **One status bar item, official colours only.** VSCode's UX guidelines list "add custom colours" and "add more than one status bar item" under Don't, so neither is made configurable here.
   <https://code.visualstudio.com/api/ux-guidelines/status-bar>
-- **Status bar crowding is a known, unresolved problem** — extensions push items off the right edge. Width is treated as a hard constraint here, not a preference.
-  <https://github.com/microsoft/vscode/issues/117861>
-- **`░▒▓` are shade characters, not solid blocks**, and always show seams when tiled. The standard technique for a horizontal text bar is eighth blocks (U+258F `▏` … U+2588 `█`): repeat the full block, finish with one partial block. Ten cells then carry eighty levels.
-  <https://mike42.me/blog/2018-06-make-better-cli-progress-bars-with-unicode-block-characters>
-- **`▁▂▃▄▅▆▇█` have measured defects**: U+2581, U+2584 and U+2588 are narrower than their neighbours, and U+2584 and U+2588 drop below the baseline in many fonts. Both are font-dependent, and the status bar uses a proportional UI font — the worst place for them.
-  <https://blog.jonudell.net/2021/08/05/the-tao-of-unicode-sparklines/>
-- **Sparklines trade absolute precision for pattern**, and are not meant to be read on their own when making a decision. The status bar answers "which account has quota, should I switch?" — a decision. So it carries numbers, and the charts live in the tooltip where a code block guarantees a monospace font.
-  <https://www.edwardtufte.com/notebook/sparkline-theory-and-practice-edward-tufte/>
-
-Tooltip alignment does not rely on Markdown tables. Columns are padded by display width (full-width characters count as two), so labels of different lengths still line up.
+- **Numbers in the status bar, bars in the tooltip.** The status bar answers a decision — which account has quota, should I switch — and a number is exact. Bars need a monospace font to line up, which only the tooltip's code block guarantees.
+- **Tooltip bars use eighth blocks** (U+258F `▏` … U+2588 `█`): repeat the full block, finish with one partial block, so ten cells carry eighty levels. Columns are padded by display width, so labels of different lengths still line up.
 
 ## Compatibility
 

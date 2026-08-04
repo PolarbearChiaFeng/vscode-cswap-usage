@@ -693,30 +693,6 @@ class UsageStatusBar {
 		await this.openPanel(note);
 	}
 
-	async showDetails(): Promise<void> {
-		if (!this.lastList) {
-			await this.refresh();
-		}
-		const list = this.lastList;
-		if (!list) {
-			void vscode.window.showWarningMessage(
-				'No cswap usage data available yet. See the "cswap Usage" output channel.'
-			);
-			return;
-		}
-
-		const picks = list.accounts.map((account) => ({
-			label: `${account.active ? ACTIVE_MARKER : '　'}${accountLabel(account)}`,
-			description: account.email ?? '',
-			detail: usageLines(account, this.settings.displayMode).join('　　')
-		}));
-
-		await vscode.window.showQuickPick(picks, {
-			title: 'cswap account usage (read-only — does not switch accounts)',
-			placeHolder: 'Press Esc to close'
-		});
-	}
-
 	dispose(): void {
 		if (this.timer) {
 			clearInterval(this.timer);
@@ -733,7 +709,6 @@ export function activate(context: vscode.ExtensionContext): void {
 		output,
 		statusBar,
 		vscode.commands.registerCommand('cswapUsage.refresh', () => statusBar.refresh()),
-		vscode.commands.registerCommand('cswapUsage.showDetails', () => statusBar.showDetails()),
 		vscode.commands.registerCommand('cswapUsage.toggleDisplayMode', () => statusBar.toggleDisplayMode()),
 		vscode.commands.registerCommand('cswapUsage.switchTo', (slot: number) => statusBar.switchTo(slot)),
 		vscode.commands.registerCommand('cswapUsage.openPanel', () => statusBar.openPanel()),

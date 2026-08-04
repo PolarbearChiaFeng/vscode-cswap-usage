@@ -71,24 +71,21 @@ Last updated 15:19 (8 min ago)
 | `number`（預設） | `Usage ▸work 22% \| home 37%` | 26 字 |
 | `full` | `Usage ▸work 5h 17% 7d 22% \| home 5h 0% 7d 37%` | 46 字 |
 
-## 為什麼狀態列只有數字
+## 設計取捨
 
-這一版把長條從狀態列移進 tooltip，是依既有研究與官方準則的結論：
-
-- **VS Code 官方 UX 準則**明確列出 Don't：加自訂顏色、加超過一個 status bar item。Do：用短文字標籤。因此永遠只有一個項目、只用官方顏色，這兩件事不做成設定。
+- **只有一個狀態列項目，只用官方顏色。** VSCode 的 UX 準則把「加自訂顏色」與「加超過一個 status bar item」列在 Don't，所以這兩件事不做成設定。
   <https://code.visualstudio.com/api/ux-guidelines/status-bar>
-- **狀態列擁擠是官方已知未解問題**（項目會被推出畫面外），所以寬度當硬約束處理。
-  <https://github.com/microsoft/vscode/issues/117861>
-- **`░▒▓` 是網點字元不是實心方塊**，並排必然露縫。水平長條的標準做法是 eighth blocks（U+258F `▏` 到 U+2588 `█`）：重複實心 `█` 再用部分寬度方塊收尾，每格多 8 級解析度，10 格等於 80 級。
-  <https://mike42.me/blog/2018-06-make-better-cli-progress-bars-with-unicode-block-characters>
-- **`▁▂▃▄▅▆▇█` 有實測缺陷**：U+2581、U+2584、U+2588 比其他字元窄造成間距不一致，U+2584 與 U+2588 在許多字型掉到基線以下破壞對齊，且font-dependent。狀態列用的正是非等寬 UI 字型，是問題最明顯的環境。
-  <https://blog.jonudell.net/2021/08/05/the-tao-of-unicode-sparklines/>
-- **sparkline 犧牲絕對精確度**，適合看相對變化，不適合單獨拿來做決定。狀態列要回答的是「哪個帳號還有額度、要不要切」——那是決定，用數字。圖形放 tooltip，那裡可以用 code block 強制等寬，eighth blocks 才會正確呈現。
-  <https://www.edwardtufte.com/notebook/sparkline-theory-and-practice-edward-tufte/>
-- Marketplace 上 8 套同類 extension 全部用純數字，沒有一套畫長條。
+- **狀態列放數字，長條放 tooltip。** 狀態列要回答的是決定——哪個帳號還有額度、要不要切——數字才精確。長條需要等寬字型才對得齊，只有 tooltip 的 code block 保證得到。
+- **tooltip 的長條用 eighth blocks**（U+258F `▏` 到 U+2588 `█`）：重複實心方塊，最後用一個部分寬度的收尾，10 格因此能表現 80 級。欄位按顯示寬度補齊，標籤長度不同也不會歪。
 
-tooltip 的對齊不依賴 Markdown 表格，而是在 code block 裡按顯示寬度補齊欄位（全角字元算兩欄）——因此 `5 hours` 與 `7 days` 長度不同也不會歪。
+## 命令
 
+| 命令 | 作用 |
+|---|---|
+| `cswap Usage: Open Panel` | 等同點擊狀態列 |
+| `cswap Usage: Refresh Now` | 立即重新讀取 |
+| `cswap Usage: Toggle Usage / Remain` | 切換顯示方向 |
+| `cswap Usage: Toggle Auto Switch` | 開關自動切換 |
 
 ## 設定
 
