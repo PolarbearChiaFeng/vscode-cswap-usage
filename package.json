@@ -6,6 +6,14 @@
   "publisher": "johnlin",
   "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PolarbearChiaFeng/vscode-cswap-usage.git"
+  },
+  "bugs": {
+    "url": "https://github.com/PolarbearChiaFeng/vscode-cswap-usage/issues"
+  },
+  "homepage": "https://github.com/PolarbearChiaFeng/vscode-cswap-usage#readme",
   "engines": {
     "vscode": "^1.85.0"
   },
