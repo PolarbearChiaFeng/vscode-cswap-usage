@@ -1,0 +1,119 @@
+{
+  "name": "vscode-cswap-usage",
+  "displayName": "cswap Usage (Multi-Account)",
+  "description": "Show Claude 5h / 7d usage for every claude-swap account in the VSCode status bar",
+  "version": "0.12.0",
+  "publisher": "johnlin",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "cswapUsage.refresh",
+        "title": "cswap Usage: Refresh Now"
+      },
+      {
+        "command": "cswapUsage.showDetails",
+        "title": "cswap Usage: Show Full Usage"
+      },
+      {
+        "command": "cswapUsage.toggleDisplayMode",
+        "title": "cswap Usage: Toggle Usage / Remain"
+      },
+      {
+        "command": "cswapUsage.openPanel",
+        "title": "cswap Usage: Open Panel"
+      },
+      {
+        "command": "cswapUsage.toggleAutoSwitch",
+        "title": "cswap Usage: Toggle Auto Switch"
+      }
+    ],
+    "configuration": {
+      "title": "cswap Usage",
+      "properties": {
+        "cswapUsage.executablePath": {
+          "type": "string",
+          "default": "~/.local/bin/cswap",
+          "markdownDescription": "Path to the `cswap` executable. A VSCode subprocess does not always inherit `~/.local/bin` on its PATH, so this defaults to an absolute path. `~` expands to your home directory."
+        },
+        "cswapUsage.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 60,
+          "minimum": 60,
+          "markdownDescription": "How often to re-read cswap, in seconds (minimum 60).\n\nThis interval does **not** change how many requests reach the Claude API. Per cswap's `poll_policy.py`, `SERVE_TTL_S = 180` is a freshness floor shared by every collector: anything newer is served from the local store without a fetch, so \"the maximum sustained rate on one token is 1/SERVE_TTL_S regardless of how many surfaces are open\". Polling more often only surfaces the store's latest value sooner; the cost is a ~0.15s local subprocess."
+        },
+        "cswapUsage.format": {
+          "type": "string",
+          "enum": [
+            "number",
+            "full"
+          ],
+          "default": "number",
+          "enumDescriptions": [
+            "Usage ▸work 32% — binding window only, narrowest",
+            "Usage ▸work 5h 32% 7d 17% — both windows, roughly twice as wide"
+          ],
+          "markdownDescription": "Status bar layout. Bar charts always live in the tooltip — hover to see them."
+        },
+        "cswapUsage.displayMode": {
+          "type": "string",
+          "enum": [
+            "used",
+            "remaining"
+          ],
+          "default": "used",
+          "enumDescriptions": [
+            "Forward: prefixes the status bar with Usage; numbers are percentage consumed",
+            "Reverse: prefixes the status bar with Remain; numbers are percentage left"
+          ],
+          "markdownDescription": "Direction of the numbers and bars. **Click the status bar to open the panel and toggle it there** — you do not need to come here.\n\nOne setting drives both the numbers and the bars so they always point the same way. The thresholds (`warnThreshold` / `errorThreshold`) always keep their \"consumed\" meaning and never flip with this mode."
+        },
+        "cswapUsage.autoSwitch": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Let cswap switch accounts on its own once the active one nears its limit. **Off by default.**\n\nWhile on, the extension runs `cswap auto --once` on every poll. Two things to know: it can change accounts while you are working (macOS applies the change within ~30s), and it can move you off an account you picked by hand, because it only looks at which account has quota left. The status bar always shows `auto on` / `auto off`, and turns red with `auto blocked` when no account has quota left.\n\nThresholds, cooldown and strategy come from cswap's own settings (`autoswitch.*`) — this extension does not duplicate them."
+        },
+        "cswapUsage.warnThreshold": {
+          "type": "number",
+          "default": 75,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "When any account reaches this percentage consumed, the status bar takes VSCode's warning background colour."
+        },
+        "cswapUsage.errorThreshold": {
+          "type": "number",
+          "default": 90,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "When any account reaches this percentage consumed, the status bar takes VSCode's error background colour. Matches cswap auto's default switch threshold of 90%."
+        },
+        "cswapUsage.statusBarPriority": {
+          "type": "number",
+          "default": 100,
+          "description": "Status bar sort weight; higher numbers sit further left."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.30",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.5"
+  }
+}
